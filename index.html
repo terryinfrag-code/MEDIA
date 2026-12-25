@@ -82,7 +82,7 @@ nav button.on{background:linear-gradient(180deg,#e63946,#9d1b28);color:#fff;box-
 <input id="q" type="search" placeholder="Buscar en mi lista..." style="margin-top:12px">
 <div class="pills" id="pills"></div>
 <div id="list"></div>
-<div class="credit">Datos de series: TVMaze (CC BY-SA). Películas: TMDB. Esta app usa la API de TMDB, sin estar avalada ni certificada por TMDB.</div>
+<div class="credit">Datos de series: TVMaze (CC BY-SA). Películas: Wikipedia o TMDB. Esta app usa la API de TMDB, sin estar avalada ni certificada por TMDB.</div>
 </div>
 <div id="toast" role="status"></div>
 <nav id="nav">
@@ -136,7 +136,7 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const nota=v=>v===''||v==null||isNaN(v)?null:Math.min(10,Math.max(1,+v));
 const avg=a=>a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):null;
-const img=u=>/^https:\/\/(static\.tvmaze\.com|image\.tmdb\.org)\//.test(u||'')?u:'';
+const img=u=>/^https:\/\/(static\.tvmaze\.com|image\.tmdb\.org|upload\.wikimedia\.org)\//.test(u||'')?u:'';
 const poster=(u,type)=>img(u)?`<img class="poster" src="${esc(u)}" alt="" loading="lazy">`:`<div class="poster">${type==='movie'?'🎬':'📺'}</div>`;
 let items=[],tab='watching',filter='all',kind='serie',editId=null,found=null,rateId=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))items=d}catch{}
@@ -231,17 +231,31 @@ async function json(u){const r=await fetch(u,{signal:AbortSignal.timeout(15000)}
 $('search').onclick=async()=>{
  const q=$('f-title').value.trim(),k=kind;if(!q)return toast('Escribe el nombre primero.');
  const key=(localStorage.getItem(TKEY)||'').trim();
- if(k==='movie'&&!key)return toast('Para películas falta la clave de TMDB (⚙️). Puedes agregarla a mano.');
  $('results').innerHTML='<div class="meta">Buscando...</div>';
  try{
   const list=k==='serie'
    ?(await json('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q))).map(({show:s})=>({tvmazeId:s.id,title:s.name,year:(s.premiered||'').slice(0,4),poster:s.image?.medium,sub:s.genres?.includes('Anime')?'anime':s.type==='Animation'?'anim':'live'}))
+   :!key?await wikiMovies(q)
    :(await json(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=es-MX&query=${encodeURIComponent(q)}`)).results.map(m=>({tmdbId:m.id,title:m.title,year:(m.release_date||'').slice(0,4),poster:m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:''}));
   const top=list.slice(0,6);
   $('results').innerHTML=top.length?top.map((r,n)=>`<button class="result" data-n="${n}">${poster(r.poster,k)}<span>${esc(r.title)} <span class="sub">${esc(r.year)}</span></span></button>`).join(''):'<div class="meta">No apareció. Prueba el nombre en inglés.</div>';
   $('results').onclick=e=>{const b=e.target.closest('[data-n]');if(b)choose(top[b.dataset.n])};
  }catch{$('results').innerHTML='<div class="meta">No se pudo buscar. Revisa tu internet o la clave.</div>'}
 };
+// Películas sin clave: se busca en Wikipedia en español y el póster sale de la versión en inglés
+async function wikiMovies(q){
+ const api=(lang,o)=>json(`https://${lang}.wikipedia.org/w/api.php?`+new URLSearchParams({action:'query',format:'json',origin:'*',...o}));
+ const found=await api('es',{generator:'search',gsrsearch:q+' película',gsrlimit:'15',prop:'langlinks|description',lllang:'en',lllimit:'max'});
+ const esFilm=Object.values(found.query?.pages||{}).sort((a,b)=>a.index-b.index)
+  .filter(p=>/^(película|filme|largometraje)/i.test(p.description||'')||/\(película/i.test(p.title));
+ const en=esFilm.map(p=>p.langlinks?.[0]?.['*']).filter(Boolean);
+ const posters={};
+ if(en.length)try{
+  const d=await api('en',{titles:en.join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:'342',pilicense:'any',pilimit:'50'});
+  for(const p of Object.values(d.query?.pages||{}))posters[p.title]=p.thumbnail?.source||'';
+ }catch{}
+ return esFilm.map(p=>({title:p.title.replace(/\s*\([^)]*(película|filme)[^)]*\)$/i,''),year:((p.title+' '+(p.description||'')).match(/\b(19|20)\d\d\b/)||[''])[0],poster:posters[p.langlinks?.[0]?.['*']]||''}));
+}
 async function choose(r){
  found={...r};delete found.sub;$('f-title').value=r.title;$('results').innerHTML=`<div class="result">${poster(r.poster,kind)}<span>✅ ${esc(r.title)}</span></div>`;
  if(kind!=='serie')return;
