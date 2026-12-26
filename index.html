@@ -74,7 +74,7 @@ nav button.on{color:#fff}nav button.on span{transform:translateY(-2px) scale(1.2
 .result .poster{width:52px;height:76px;font-size:1.2rem;border-radius:12px}
 .hero{display:flex;gap:14px;align-items:flex-end}.hero .poster{width:128px;height:190px}
 .syn{line-height:1.6;font-size:.92rem;white-space:pre-line}
-.ep{display:grid;grid-template-columns:44px 1fr 68px;gap:9px;align-items:center;margin-bottom:8px;font-size:.85rem;background:#ffffff0d;border-radius:18px;padding:6px}
+.ep{display:grid;grid-template-columns:44px 1fr 82px;gap:9px;align-items:center;margin-bottom:8px;font-size:.85rem;background:#ffffff0d;border-radius:18px;padding:6px}
 .ep input{padding:9px 6px;text-align:center}
 .tick{height:44px;border-radius:50%;border:1px solid var(--line);background:#0005;color:#fff6}.tick.on{background:linear-gradient(150deg,var(--c),#8ef6d0);color:#06281c;box-shadow:0 0 14px #2ee6a699}
 #toast{position:fixed;top:12px;left:14px;right:14px;max-width:500px;margin:auto;z-index:60;background:linear-gradient(100deg,var(--c),#b6ffe4);color:#06281c;font-weight:800;text-align:center;padding:12px;border-radius:99px;box-shadow:0 10px 26px #0008;animation:in .3s}
@@ -87,6 +87,15 @@ nav button.on{color:#fff}nav button.on span{transform:translateY(-2px) scale(1.2
 .num.last{background:linear-gradient(150deg,var(--c),#b6ffe4);color:#06281c;border:2px solid #fff;box-shadow:0 0 18px var(--c);transform:scale(1.12)}
 .num.lock{opacity:.35;border-style:dashed;font-size:.7rem}
 .ep.locked{opacity:.45}
+.sec{font-weight:900;margin:18px 0 8px;font-size:1rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff0d;border-radius:18px;padding:8px 8px 8px 14px;margin-bottom:8px}.row select{width:96px;flex:0 0 auto}
+.ep select{padding:10px 8px}
+.stars{display:grid;grid-template-columns:repeat(10,1fr);width:100%}
+.star{background:none;border:0;padding:4px 0;font-size:1.55rem;line-height:1;color:#ffffff33}
+.star.on{color:var(--gold);text-shadow:0 0 10px #ffd166aa}.star:disabled{opacity:.3}
+.rate{background:#ffffff0d;border-radius:18px;padding:9px 10px;margin-bottom:8px}
+.rate .head{display:flex;justify-content:space-between;gap:8px;font-size:.85rem}.rate .head b{color:var(--gold);white-space:nowrap}
+.ep{display:block}.ep .head{align-items:center}.ep .tick{width:44px;flex:0 0 44px}.ep .head span{flex:1}
 .credit{font-size:.68rem;color:var(--mut);text-align:center;margin-top:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -103,7 +112,7 @@ nav button.on{color:#fff}nav button.on span{transform:translateY(-2px) scale(1.2
 <input id="q" type="search" placeholder="Buscar en mi lista..." style="margin-top:12px">
 <div class="pills" id="pills"></div>
 <div id="list"></div>
-<div class="credit">Datos de series: TVMaze (CC BY-SA). Películas: Wikipedia o TMDB. Esta app usa la API de TMDB, sin estar avalada ni certificada por TMDB.</div>
+<div class="credit">Datos de series: TVMaze (CC BY-SA). Películas: Wikipedia o TMDB. Algunos textos usan traducción automática. Esta app usa la API de TMDB, sin estar avalada ni certificada por TMDB.</div>
 </div>
 <div id="toast" role="status"></div>
 <nav id="nav"><i id="ind"></i>
@@ -128,23 +137,28 @@ nav button.on{color:#fff}nav button.on span{transform:translateY(-2px) scale(1.2
 <div><label for="f-ep">Último ep. visto</label><input id="f-ep" type="number" min="0"></div></div>
 <label for="f-total">Episodios de la temporada</label><input id="f-total" type="number" min="1" placeholder="Se llena solo al buscar">
 </div>
-<div id="movie-f"><label for="f-score">Mi nota (1 a 10)</label><input id="f-score" type="number" min="1" max="10" step="0.5"></div>
+<div id="movie-f"><label>Mi nota (1 a 10)</label><input id="f-score" type="hidden"><div class="rate" id="f-stars"></div></div>
 <div class="two" style="margin-top:14px"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="save">Guardar</button></div>
 </div></div>
 
 <div class="modal" id="m-rate"><div class="box">
-<h3 id="rate-h"></h3><div class="sub" id="rate-hist"></div>
-<label for="r-pick">Temporada</label><select id="r-pick"></select>
-<div class="sub" id="r-info" style="margin-top:6px"></div><div id="eps" style="margin-top:10px"></div>
-<div class="two"><div><label for="r-season">Nota de la temporada</label><input id="r-season" type="number" min="1" max="10" step="0.5"></div>
-<div><label for="r-series">Nota de la serie</label><input id="r-series" type="number" min="1" max="10" step="0.5" placeholder="Promedio"></div></div>
-<div class="two" style="margin-top:14px"><button class="btn" data-close>Cerrar</button><button class="btn primary" id="r-save">Guardar notas</button></div>
-<button class="btn" id="r-reload" style="width:100%;margin-top:8px">🔄 Volver a buscar episodios</button>
+<h3 id="rate-h"></h3>
+<div class="sec">🏆 La serie completa</div>
+<div id="r-series"></div>
+<div class="sub" id="r-avg"></div>
+<div class="sec">📺 Cada temporada</div>
+<div id="r-seasons"></div>
+<div class="sec">🎞️ Cada capítulo</div>
+<select id="r-pick" aria-label="Temporada de los capítulos"></select>
+<div class="sub" id="r-info" style="margin:8px 0"></div>
+<div id="eps"></div>
+<div class="sub">Las notas se guardan solas.</div>
+<div class="two" style="margin-top:12px"><button class="btn" id="r-reload">🔄 Actualizar capítulos</button><button class="btn primary" data-close>Listo</button></div>
 </div></div>
 
 <div class="modal" id="m-info"><div class="box">
 <div id="info-body"></div>
-<div class="two" style="margin-top:16px"><button class="btn" data-close>Cerrar</button><button class="btn primary" id="info-eps">📋 Capítulos y notas</button></div>
+<div class="two" style="margin-top:16px"><button class="btn" data-close>Cerrar</button><button class="btn primary" id="info-eps">⭐ Capítulos y notas</button></div>
 </div></div>
 
 <div class="modal" id="m-tools"><div class="box">
@@ -181,20 +195,22 @@ function card(i,rank){
  if(i.type==='movie'){
   if(i.year)info+=`<div class="meta">${esc(i.year)}</div>`;
   if(i.status==='want')act=b('seen','✔ Ya la vi','primary');
-  else info+=`<div class="score">${i.score!=null?'★ '+i.score+'/10':'Sin nota'}</div>`;
+  else{info+=`<div class="score">${i.score!=null?'★ '+i.score+'/10':'Sin nota'}</div>`;act=b('edit','⭐ Calificar')}
  }else{
   const s=i.season||1,c=+i.currentEp||0,t=count(i,s)||+i.totalEp||0;
   if(i.status==='want'){info=`<div class="meta">${t?`Temporada ${s}: ${t} capítulos`:''}</div>`;act=b('start','▶ Empezar a ver','primary')}
   else if(i.status==='done'){info='<div class="now">✅ Terminada</div>';act=b('start','↺ Volver a ver')}
   else{
-   const name=i.seasons?.[s]?.[c];
-   info=`<div class="now">Temporada ${s} · ${c?`Capítulo <b>${c}</b>${t?' de '+t:''}`:'Toca el capítulo que viste'}</div>${c&&name?`<div class="meta">${esc(name)}</div>`:''}`;
+   const name=epName(i,s,c);
+   info=`<div class="now">Temporada ${s} · ${c?`Capítulo <b>${c}</b>${t?' de '+t:''}`:'Toca el capítulo que viste'}</div>${c&&name?`<div class="meta">${esc(name)}</div>`:''}${long(i)?`<div class="meta">${c?`Vas por el ${before(i,s)+c} de ${allEps(i)} en total`:`${allEps(i)} capítulos en total`}</div>`:''}`;
    const total=t||c+1;
    strip=`<div class="strip">${Array.from({length:total},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e);return `<button class="num ${e<c?'seen':e===c?'last':ok?'':'lock'}" data-a="ep" data-e="${e}" aria-label="Capítulo ${e}${ok?'':' sin estrenar'}">${ok?e:'🔒'+e}</button>`}).join('')}</div>`;
    if(t&&c>=t&&i.seasons?.[s+1])act=aired(i,s+1,1)?b('season',`Temporada ${s+1} ➡`,'primary'):`<span class="meta">🔒 Temporada ${s+1}: ${when(i,s+1,1)}</span>`;
    else if(c<t&&!aired(i,s,c+1))info+=`<div class="meta">🔒 El ${c+1} ${when(i,s,c+1)}</div>`;
   }
-  const n=serieScore(i);if(n!=null)info+=`<div class="score">★ Serie: ${n}/10</div>`;
+  const n=serieScore(i),per=Object.entries(i.seasonScores||{}).map(([k,v])=>`T${k}: ${v}`);
+  if(n!=null||per.length)info+=`<div class="score">★ ${[n!=null?'Serie: '+n:'',...per].filter(Boolean).join(' · ')}</div>`;
+  if(i.status!=='want')act+=b('rate','⭐ Calificar');
  }
  if(i.summary)info+=`<div class="meta clip" data-a="info">${esc(i.summary)}</div>`;
  return `<div class="card" data-id="${esc(i.id)}">${img(i.poster)?`<img class="glow" src="${esc(i.poster)}" alt="">`:''}<button class="pbtn" data-a="info" aria-label="Ver ficha">${poster(i.poster,i.type)}</button><div class="body">${tags}<div class="title">${rank?rank+'. ':''}${esc(i.title)}</div>${info}</div>${strip}<div class="actions">${act}${b('info','ℹ️')}${b('edit','✏️')}${b('del','🗑️')}</div></div>`;
@@ -265,8 +281,10 @@ function openAdd(i){
  const v={title:i?.title,code:i?.code,sub:i?.subtype||'anime',season:i?.season||1,ep:i?.currentEp??0,total:i?.totalEp,score:i?.score};
  $('f-season').innerHTML=options(i,+v.season);
  for(const k in v)$('f-'+k).value=v[k]??'';
- $('m-add').classList.add('open');
+ drawMovie();$('m-add').classList.add('open');
 }
+function drawMovie(){const v=nota($('f-score').value);$('f-stars').innerHTML=`<div class="head"><span>Toca una estrella</span><b>${v!=null?v+'/10':'—'}</b></div>`+stars(v,'movie','Mi nota')}
+$('f-stars').onclick=e=>{const t=e.target.closest('.star');if(!t)return;$('f-score').value=+$('f-score').value===+t.dataset.v?'':t.dataset.v;drawMovie()};
 $('add').onclick=()=>openAdd();
 
 async function loadShow(id){
@@ -296,10 +314,14 @@ function mark_ep(i,s,e){
  return true;
 }
 const count=(data,n)=>Object.keys(data?.seasons?.[n]||{}).length;
+// Numeración corrida para series largas (anime): capítulos antes de la temporada y total
+const before=(d,s)=>Object.keys(d?.seasons||{}).filter(k=>+k<s).reduce((t,k)=>t+count(d,k),0);
+const allEps=d=>before(d,Infinity);
+const long=d=>Object.keys(d?.seasons||{}).length>1&&(allEps(d)>=100||Object.keys(d?.years||{}).length>0);
 function options(data,sel){
  const keys=Object.keys(data?.seasons||{}).map(Number);
  const list=keys.length?keys:Array.from({length:sel>1?sel+1:2},(_,x)=>x+1);
- return list.map(n=>`<option value="${n}" ${n===sel?'selected':''}>Temporada ${n}${data?.years?.[n]?' ('+data.years[n]+')':''}${count(data,n)?' · '+count(data,n)+' episodios':''}</option>`).join('');
+ return list.map(n=>`<option value="${n}" ${n===sel?'selected':''}>Temporada ${n}${data?.years?.[n]?' ('+data.years[n]+')':''}${count(data,n)?' · '+count(data,n)+' episodios':''}${long(data)?' · del '+(before(data,n)+1)+' al '+(before(data,n)+count(data,n)):''}</option>`).join('');
 }
 // Guarda cuánto vas en cada temporada
 function goSeason(i,n,seen){
@@ -344,7 +366,7 @@ let loading=false;
 async function choose(r){
  found={...r,summary:'',from:''};delete found.sub;delete found.english;
  const extra=found;
- synopsis(kind,r.title,r.tmdbId).then(x=>{Object.assign(extra,x||(r.english?{summary:r.english,from:'TVMaze (en inglés)'}:{}));if(found===extra){const el=$('syn-new');if(el)el.textContent=extra.summary||'';}
+ synopsis(kind,r.title,r.tmdbId).then(async x=>{if(!x&&r.english)x=await translate(r.english).then(t=>({summary:t,from:'TVMaze (traducido)'})).catch(()=>({summary:r.english,from:'TVMaze (en inglés)'}));Object.assign(extra,x||{});if(found===extra){const el=$('syn-new');if(el)el.textContent=extra.summary||'';}
   const saved=items.find(i=>i.tvmazeId&&i.tvmazeId===extra.tvmazeId&&!i.summary);if(saved&&extra.summary){Object.assign(saved,{summary:extra.summary,from:extra.from});save();render()}});$('f-title').value=r.title;
  const box=t=>$('results').innerHTML=`<div class="result">${poster(r.poster,kind)}<span>✅ ${esc(r.title)}<br><span class="sub">${[r.year,r.network,STATE[r.status2]].filter(Boolean).map(esc).join(' · ')}<br>${t}</span></span></div><div class="meta syn" id="syn-new">${esc(extra.summary||'Buscando resumen...')}</div>`;
  box('');
@@ -380,7 +402,7 @@ $('save').onclick=()=>{
  const old=get(editId);
  // Si cambia el nombre sin volver a buscar, no se arrastra el póster de otra
  const keep=old&&old.type===kind?{...old}:{};
- if(old&&old.title!==title){delete keep.poster;delete keep.seasons;delete keep.year;delete keep.tvmazeId;delete keep.tmdbId;delete keep.years;delete keep.air;delete keep.prog;delete keep.summary;delete keep.from;delete keep.genres;delete keep.network;delete keep.rating;delete keep.status2}
+ if(old&&old.title!==title){delete keep.poster;delete keep.seasons;delete keep.es;delete keep.year;delete keep.tvmazeId;delete keep.tmdbId;delete keep.years;delete keep.air;delete keep.prog;delete keep.summary;delete keep.from;delete keep.genres;delete keep.network;delete keep.rating;delete keep.status2}
  const r={...keep,...found,id:editId||'i'+Date.now(),type:kind,title,status:$('f-status').value};
  if(kind==='movie')r.score=nota($('f-score').value);
  else Object.assign(r,{subtype:$('f-sub').value,code:$('f-code').value.trim().toUpperCase(),season:Math.max(1,+$('f-season').value||1),currentEp:Math.max(0,+$('f-ep').value||0),totalEp:+$('f-total').value||null,seasonScores:keep.seasonScores||{},epRatings:keep.epRatings||{}});
@@ -415,37 +437,42 @@ async function reload(i){
  }catch{if(rateId===i.id)$('r-info').textContent='No pude traer los episodios. Revisa tu internet e intenta otra vez.'}
 }
 function seenIn(i,s){return s===(i.season||1)?+i.currentEp||0:i.prog?.[s]||0}
+const stars=(v,key,label,off)=>`<div class="stars" role="group" aria-label="${esc(label)}">${Array.from({length:10},(_,x)=>x+1).map(n=>`<button type="button" class="star ${v>=n?'on':''}" data-k="${key}" data-v="${n}" ${off?'disabled':''} aria-label="${esc(label)}: ${n} de 10">★</button>`).join('')}</div>`;
+const rateBox=(title,v,key,off)=>`<div class="rate"><div class="head"><span>${title}</span><b>${v!=null?v+'/10':'—'}</b></div>${stars(v,key,title,off)}</div>`;
 function drawRate(){
- const i=get(rateId),s=view,names=i.seasons?.[s]||{},seen=seenIn(i,s);
+ const i=get(rateId),s=view,names=Object.fromEntries(Object.keys(i.seasons?.[s]||{}).map(e=>[e,epName(i,s,e)])),seen=seenIn(i,s);
  const n=count(i,s)||Math.max(+i.totalEp||0,seen,1);
  $('rate-h').textContent=i.title;
- $('rate-hist').textContent=Object.entries(i.seasonScores||{}).map(([k,v])=>`T${k}: ${v}/10`).join(' · ');
+ $('r-series').innerHTML=rateBox('Tu nota general',i.seriesScore,'serie');
+ drawAvg(i);
+ const keys=Object.keys(i.seasons||{}).map(Number);
+ const seasons=keys.length?keys:Array.from({length:Math.max(i.season||1,...Object.keys(i.seasonScores||{}).map(Number))},(_,x)=>x+1);
+ $('r-seasons').innerHTML=seasons.map(k=>{const open=!i.air||lastAired(i,k)>0;return rateBox(`Temporada ${k}${open?'':' 🔒'}`,i.seasonScores?.[k],'s'+k,!open)}).join('');
  $('r-pick').innerHTML=options(i,s);
- $('r-info').textContent=`Has visto ${seen} de ${n}. Toca ✓ en el último que viste. 🔒 = sin estrenar.`;
- $('eps').innerHTML=Array.from({length:n},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e),off=ok?'':'disabled';return `<div class="ep ${ok?'':'locked'}"><button class="tick ${e<=seen?'on':''}" data-tick="${e}" ${off} aria-label="Visto hasta el ${e}">${ok?'✓':'🔒'}</button><span>${e}. ${esc(names[e]||'Capítulo')}${ok?'':'<br><span class="sub">'+when(i,s,e)+'</span>'}</span><input type="number" min="1" max="10" step="0.5" data-ep="${e}" ${off} value="${i.epRatings?.[`T${s}_${e}`]??''}" placeholder="Nota" aria-label="Nota del capítulo ${e}"></div>`}).join('');
- $('r-season').disabled=!!i.air&&!lastAired(i,s);
- $('r-season').value=i.seasonScores?.[s]??'';$('r-series').value=i.seriesScore??'';
+ $('r-info').textContent=`Has visto ${seen} de ${n}. Toca ✓ en el último que viste.${long(i)?` La serie tiene ${allEps(i)} capítulos en total.`:''}`;
+ $('eps').innerHTML=Array.from({length:n},(_,x)=>x+1).map(e=>{const ok=aired(i,s,e),v=i.epRatings?.[`T${s}_${e}`];return `<div class="ep rate ${ok?'':'locked'}"><div class="head"><button class="tick ${e<=seen?'on':''}" data-tick="${e}" ${ok?'':'disabled'} aria-label="Visto hasta el ${e}">${ok?'✓':'🔒'}</button><span>${e}. ${esc(names[e]||'Capítulo')}${long(i)&&before(i,s)?' <span class="sub">(n.º '+(before(i,s)+e)+')</span>':''}${ok?'':'<br><span class="sub">'+when(i,s,e)+'</span>'}</span><b>${v!=null?v+'/10':'—'}</b></div>${stars(v,'e'+e,'Capítulo '+e,!ok)}</div>`}).join('');
 }
-function keepNotes(){
- const i=get(rateId),s=view;i.epRatings??={};i.seasonScores??={};
- const put=(o,k,v)=>v==null?delete o[k]:o[k]=v;
- document.querySelectorAll('#eps [data-ep]').forEach(x=>put(i.epRatings,`T${s}_${x.dataset.ep}`,nota(x.value)));
- put(i.seasonScores,s,nota($('r-season').value));i.seriesScore=nota($('r-series').value);
- save();
+function drawAvg(i){
+ const a=avg(Object.values(i.seasonScores||{}));
+ $('r-avg').textContent=a!=null&&i.seriesScore==null?`Sin nota general se usa el promedio de temporadas: ${a}`:'Toca la misma estrella otra vez para borrar la nota.';
 }
-$('r-pick').onchange=()=>{keepNotes();view=+$('r-pick').value;drawRate()};
+// Redibuja sin perder el sitio donde ibas
+function redraw(){const box=document.querySelector('#m-rate .box'),top=box.scrollTop;drawRate();box.scrollTop=top}
+$('r-pick').onchange=()=>{view=+$('r-pick').value;drawRate()};
+$('m-rate').addEventListener('click',e=>{
+ const t=e.target.closest('.star');if(!t)return;
+ const i=get(rateId),k=t.dataset.k;i.epRatings??={};i.seasonScores??={};
+ const [o,key]=k==='serie'?[i,'seriesScore']:k[0]==='s'?[i.seasonScores,k.slice(1)]:[i.epRatings,`T${view}_${k.slice(1)}`];
+ if(o[key]===+t.dataset.v){if(k==='serie')o[key]=null;else delete o[key]}else{o[key]=+t.dataset.v;burst(e)}
+ save();render();redraw();
+});
 $('eps').onclick=e=>{
  const b=e.target.closest('[data-tick]');if(!b)return;
  burst(e);
- keepNotes();
- const i=get(rateId),n=+b.dataset.tick;
- if(!mark_ep(i,view,n))return;
- save();render();
- const top=document.querySelector('#m-rate .box').scrollTop;
- drawRate();document.querySelector('#m-rate .box').scrollTop=top;
+ if(!mark_ep(get(rateId),view,+b.dataset.tick))return;
+ save();render();redraw();
 };
-$('r-save').onclick=()=>{keepNotes();$('m-rate').classList.remove('open');render();toast('Notas guardadas ⭐')};
-$('r-reload').onclick=()=>{keepNotes();reload(get(rateId))};
+$('r-reload').onclick=()=>reload(get(rateId));
 
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));
 $('tools').onclick=()=>{$('t-key').value=localStorage.getItem(TKEY)||'';$('m-tools').classList.add('open')};
@@ -491,6 +518,67 @@ async function synopsis(type,title,tmdbId){
  return null;
 }
 
+// ---- Todo en español ----
+// Con clave de TMDB se usan los nombres oficiales; si no, traducción automática. Queda guardado para verlo sin internet.
+const epName=(i,s,e)=>i.es?.[s]?.[e]||i.seasons?.[s]?.[e];
+async function trGoogle(text){
+ const d=await json('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es-419&dt=t&q='+encodeURIComponent(text));
+ return d[0].map(x=>x[0]).join('');
+}
+async function trMemory(text){
+ const d=await json('https://api.mymemory.translated.net/get?langpair=en|es&q='+encodeURIComponent(text));
+ if(+d.responseStatus!==200)throw new Error('sin cupo');
+ return d.responseData.translatedText;
+}
+// Parte los textos largos en trozos; MyMemory es el respaldo y admite trozos más cortos
+async function translate(text){
+ const run=async(f,max)=>{const parts=[];for(const s of text.match(/[^.!?]+[.!?]*\s*/g)||[text]){if(parts.length&&(parts.at(-1)+s).length<=max)parts[parts.length-1]+=s;else parts.push(s.slice(0,max))}const out=[];for(const x of parts)out.push((await f(x.trim())).trim());return out.join(' ')};
+ try{return await run(trGoogle,1500)}catch{return run(trMemory,450)}
+}
+async function translateNames(names){
+ const out=[];let group=[];
+ const send=async()=>{
+  if(!group.length)return;
+  let res=null;
+  try{res=(await trGoogle(group.join('\n'))).split('\n')}catch{}
+  if(res?.length!==group.length){res=[];for(const n of group)res.push((await trMemory(n.slice(0,450))).trim())}
+  out.push(...res.map(x=>x.trim()));group=[];
+ };
+ for(const n of names){if(group.join('\n').length+n.length>1200)await send();group.push(n)}
+ await send();return out;
+}
+async function official(i,s){
+ if(!(localStorage.getItem(TKEY)||'').trim()||i.years?.[s])return {};
+ try{
+  if(!i.tmdbId){const r=(await tmdb('search/tv','&query='+encodeURIComponent(i.title))).results.find(r=>!i.year||(r.first_air_date||'').startsWith(i.year));if(!r)return {};i.tmdbId=r.id}
+  const eps=(await tmdb(`tv/${i.tmdbId}/season/${s}`)).episodes;
+  // Solo si las dos fuentes reparten los capítulos igual
+  if(eps.length!==count(i,s))return {};
+  return Object.fromEntries(eps.filter(e=>e.name&&!/^(episodio|episode) \d+$/i.test(e.name)).map(e=>[e.episode_number,e.name]));
+ }catch{return {}}
+}
+let translating=false;
+async function spanish(){
+ if(translating||navigator.onLine===false)return;
+ translating=true;let changed=false;
+ const done=()=>{save();changed=true;render();if($('m-rate').classList.contains('open'))redraw()};
+ try{
+  for(const i of [...items]){
+   if(i.summary&&i.from?.includes('en inglés')){i.summary=await translate(i.summary);i.from='TVMaze (traducido)';done()}
+   if(i.type!=='serie')continue;
+   for(const s of Object.keys(i.seasons||{})){
+    const missing=Object.keys(i.seasons[s]).filter(e=>!i.es?.[s]?.[e]&&i.seasons[s][e]);
+    if(!missing.length)continue;
+    const names=await official(i,+s),rest=missing.filter(e=>!names[e]);
+    if(rest.length){const t=await translateNames(rest.map(e=>i.seasons[s][e]));rest.forEach((e,n)=>names[e]=t[n]||i.seasons[s][e])}
+    i.es??={};i.es[s]={...i.es[s],...names};done();
+   }
+  }
+ }catch{}
+ translating=false;
+}
+addEventListener('online',spanish);
+
 let infoId=null;
 function drawInfo(i){
  const seasons=Object.keys(i.seasons||{}).length,eps=Object.keys(i.seasons||{}).reduce((t,n)=>t+count(i,n),0);
@@ -502,7 +590,8 @@ function drawInfo(i){
 async function openInfo(i){
  infoId=i.id;$('info-eps').hidden=i.type!=='serie';drawInfo(i);$('m-info').classList.add('open');
  if(i.summary)return;
- const r=await synopsis(i.type,i.title,i.tmdbId);
+ let r=await synopsis(i.type,i.title,i.tmdbId);
+ if(!r&&i.tvmazeId)try{const t=noTags((await json('https://api.tvmaze.com/shows/'+i.tvmazeId)).summary);if(t)r={summary:await translate(t),from:'TVMaze (traducido)'}}catch{}
  Object.assign(i,r||{summary:'No encontré un resumen. Revisa tu internet y vuelve a abrir la ficha.'});
  if(infoId===i.id)drawInfo(i);
  if(r){save();render()}else delete i.summary;
@@ -591,6 +680,7 @@ async function addRec(n,btn){
 $('rec').onclick=()=>{tab='rec';mark();recMsg='';render();if(!recs.length)recommend()};
 
 function mark(){
+ setTimeout(spanish,0);
  const bs=[...document.querySelectorAll('#nav button')];
  bs.forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  const n=bs.findIndex(b=>b.dataset.t===tab);
@@ -599,7 +689,7 @@ function mark(){
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;mark();render()};
 $('pills').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}};
 $('q').oninput=render;
-mark();render();
+mark();render();spanish();
 (async()=>{for(const i of items.filter(i=>i.type==='serie'&&(!i.air||(i.status==='watching'&&i.status2!=='Ended'))))await reload(i)})();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
